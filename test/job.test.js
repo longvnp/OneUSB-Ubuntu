@@ -107,3 +107,9 @@ test('lần khởi động đầu không cần curl có sẵn và chịu đượ
   assert.match(sh, /use_main_mirror/);
   assert.match(sh, /do_update\(\) \{ apt_retry /);
 });
+
+test('Server tự nới phân vùng hệ thống ra hết nhóm LVM, Desktop thì không', () => {
+  const sh = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'scripts', 'target', 'firstboot.sh'), 'utf8');
+  assert.match(sh, /\[ "\$KIND" = server \] && step grow-root .* do_grow_root/);
+  assert.match(sh, /lvextend -r -l \+100%FREE/);
+});

@@ -67,6 +67,14 @@ command -v curl >/dev/null || apt_install curl ca-certificates
 do_update() { apt_retry apt-get -o DPkg::Lock::Timeout=600 -y full-upgrade && apt-get -y autoremove; }
 do_drivers() { apt_install ubuntu-drivers-common && ubuntu-drivers install; }
 do_timezone() { timedatectl set-timezone Asia/Ho_Chi_Minh; }
+# Server: bộ cài mặc định chỉ cấp khoảng một nửa nhóm LVM cho /. Nới ra hết phần còn trống.
+do_grow_root() {
+  local lv; lv=$(findmnt -no SOURCE /)
+  lvs "$lv" >/dev/null 2>&1 || return 0
+  local free; free=$(vgs --noheadings --units b --nosuffix -o vg_free "$(lvs --noheadings -o vg_name "$lv" | tr -d ' ')" | tr -d ' ')
+  [ "${free:-0}" -gt $((1024*1024*1024)) ] || return 0
+  lvextend -r -l +100%FREE "$lv"
+}
 do_autologin() {
   [ -f /etc/gdm3/custom.conf ] || return 0
   sed -i '/^AutomaticLogin/d' /etc/gdm3/custom.conf &&
@@ -87,6 +95,7 @@ for pair in "${APP_NAMES[@]}"; do
   fn=${pair%%=*}; step "app-$fn" "${pair#*=}" "app_$fn"
 done
 [ "$DRIVERS" = 1 ] && step drivers "Driver" do_drivers
+[ "$KIND" = server ] && step grow-root "Dùng hết dung lượng ổ cho hệ thống / Use the whole disk for the system" do_grow_root
 [ "$VNTIME" = 1 ] && step timezone "Múi giờ Việt Nam / Vietnam time zone" do_timezone
 [ "$AUTOLOGIN" = 1 ] && step autologin "Tự đăng nhập / Auto login" do_autologin
 [ "$NOPASSWD" = 1 ] && step nopasswd "sudo không cần mật khẩu / passwordless sudo" do_nopasswd
