@@ -1,0 +1,20 @@
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('api', {
+  catalog: kind => ipcRenderer.invoke('catalog', kind),
+  version: () => ipcRenderer.invoke('app:version'),
+  targets: () => ipcRenderer.invoke('targets'),
+  validate: (form, lang) => ipcRenderer.invoke('validate', form, lang),
+  isoStatus: (kind, series) => ipcRenderer.invoke('iso:status', kind, series),
+  download: (kind, series, lang) => ipcRenderer.invoke('iso:download', kind, series, lang),
+  stopDownload: () => ipcRenderer.invoke('iso:cancel'),
+  verifyIso: (file, lang) => ipcRenderer.invoke('iso:verify', file, lang),
+  pickIso: lang => ipcRenderer.invoke('iso:pick', lang),
+  openFolder: () => ipcRenderer.invoke('folder:open'),
+  onIso: fn => ipcRenderer.on('iso:progress', (_e, p) => fn(p)),
+  create: (form, iso, lang) => ipcRenderer.invoke('create', form, iso, lang),
+  repair: (action, serial, lang) => ipcRenderer.invoke('usb:repair', action, serial, lang),
+  openLink: url => ipcRenderer.invoke('link:open', url),
+  isAdmin: () => ipcRenderer.invoke('admin:status'),
+  relaunchAdmin: () => ipcRenderer.invoke('admin:relaunch'),
+  onProgress: fn => ipcRenderer.on('progress', (_e, s) => fn(s)),
+});

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>OneUSB Ubuntu – demo giao diện</title>
+<style>
+:root{--or:#E95420;--orbg:#fdeee8;--au:#2C001E;--au2:#5E2750;--au3:#77216F;--line:#e3dedb;--ink:#2b2125;--mut:#6f6468;--warm:#AEA79F;--bg:#f7f6f5;--ok:#0e8420;--okbg:#e7f4e9;--warn:#a84b00;--warnbg:#fff3e6}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#d9d3d0;font:14px/1.45 Ubuntu,"Segoe UI",system-ui,sans-serif;color:var(--ink)}
+.win{width:1000px;height:690px;margin:20px auto;background:#fff;display:flex;flex-direction:column;box-shadow:0 10px 40px #2c001e40;border-radius:10px;overflow:hidden}
+/* Thanh trên: nền aubergine như Ubuntu */
+.mt{display:flex;align-items:flex-end;gap:2px;padding:8px 14px 0;background:linear-gradient(90deg,var(--au),var(--au2) 70%,var(--au3))}
+.logo{display:flex;align-items:center;gap:8px;margin:0 16px 9px 0;color:#fff;font-weight:700;font-size:15px;white-space:nowrap}
+.logo svg{width:32px;height:32px}
+.logo small{display:block;font-weight:400;font-size:11px;color:#e8c9de;margin-top:-3px}
+.mt>button{border:0;background:none;padding:10px 12px 11px;font:inherit;color:#e8d6e2;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.mt>button i{font-style:normal;display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:50%;background:#ffffff26;color:#fff;font-size:12px;font-weight:700;margin-right:6px;text-align:center}
+.mt>button.on{color:#fff;border-bottom-color:var(--or);font-weight:600}
+.mt>button.on i{background:var(--or)}
+.mt>button.done i{background:#fff;color:var(--au2)}
+.lang{margin:0 0 9px auto;display:flex;border:1px solid #ffffff55;border-radius:7px;overflow:hidden}
+.lang button{border:0;background:none;color:#e8d6e2;padding:4px 10px;font:600 12px Ubuntu,"Segoe UI",sans-serif;cursor:pointer}
+.lang button.on{background:var(--or);color:#fff}
+.pane{display:none;flex:1;overflow:auto;padding:16px 18px}.pane.on{display:block}
+h1{font-size:22px;margin:0 0 6px;color:#fff;font-weight:600}
+h3{font-size:12px;color:var(--mut);margin:16px 0 8px;font-weight:600;letter-spacing:.2px}
+h3:first-child{margin-top:0}
+.hero{display:flex;gap:20px;align-items:center;border-radius:14px;padding:20px 22px;color:#f3e6ee;background:radial-gradient(circle at 92% 30%,#E9542055,transparent 45%),linear-gradient(120deg,var(--au),var(--au3))}
+.hero p{margin:0;max-width:600px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;border-top:3px solid var(--or)}
+.card b{display:block;margin-bottom:3px}.card span{color:var(--mut);font-size:12.5px}
+/* Chọn loại và phiên bản */
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:#fff}
+.opt.on{border-color:var(--or);background:var(--orbg)}
+.opt .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--au2);color:#fff;flex:none}
+.opt.on .ic{background:var(--or)}
+.opt b{display:block}.opt small{color:var(--mut);font-size:12.5px}
+.vers{display:flex;gap:8px}
+.ver{border:1.5px solid var(--line);border-radius:20px;padding:6px 14px;cursor:pointer;background:#fff;font:inherit}
+.ver.on{border-color:var(--or);background:var(--or);color:#fff;font-weight:600}
+.ver small{opacity:.8;margin-left:4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#groups{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:start}
+.g{border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.g>b{display:block;color:var(--au3);margin-bottom:2px}
+label.ck{display:flex;gap:9px;align-items:flex-start;padding:4px 0;cursor:pointer;font-size:13px}
+label.ck small{display:block;color:var(--mut);font-size:12px}
+input[type=checkbox],input[type=radio]{width:16px;height:16px;accent-color:var(--or);margin:2px 0 0;flex:none}
+i.tag{font-style:normal;font-size:11px;font-weight:600;border-radius:20px;padding:1px 8px;margin-left:6px;background:var(--orbg);color:var(--or)}
+i.tag.grey{background:#eeebe9;color:var(--mut)}
+.note{font-size:12.5px;color:var(--mut)}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:12.5px;margin-top:8px}
+.okb{background:var(--okbg);color:var(--ok);border-radius:8px;padding:8px 10px;font-size:12.5px}
+select,input[type=text],input[type=password],textarea{width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+textarea{height:58px;resize:none;font:12px Consolas,monospace}
+.set{margin-bottom:11px}.set label{display:block;margin-bottom:4px;font-weight:600;font-size:13px}
+.mrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.mrow b{display:block}
+.st{font-style:normal;font-size:12px;font-weight:600;border-radius:20px;padding:2px 10px}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.miss{background:var(--orbg);color:var(--or)}
+progress{width:100%;height:8px;accent-color:var(--or)}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.rgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rgrid>div{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+#sum{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.srow{display:grid;grid-template-columns:160px 1fr auto;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.srow:last-child{border:0}.srow:nth-child(odd){background:var(--bg)}
+.link{color:var(--or);text-decoration:underline;cursor:pointer}
+code{background:var(--au);color:#fff;border-radius:6px;padding:6px 10px;display:block;font:12.5px Consolas,monospace;margin-top:6px}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:11px 18px;border-top:1px solid var(--line);background:var(--bg)}
+.btn{background:var(--or);color:#fff;border:0;border-radius:9px;padding:10px 24px;font:600 14px Ubuntu,"Segoe UI",sans-serif;cursor:pointer}
+.btn:hover{background:#c7461a}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:400;padding:8px 14px}
+.btn.danger{background:#fff;color:#b3261e;border:1px solid #e3b4b0;padding:8px 14px}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.pane-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cap{text-align:center;color:#4a3a42;font-size:13px;margin:-8px 0 20px}
+</style>
+<p class="cap">Demo giao diện OneUSB Ubuntu (chưa chạy thật). Bấm các bước, Desktop/Server và phiên bản để xem.</p>
+<div class="win">
+  <div class="mt" id="mt">
+    <span class="logo">
+      <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#E95420"/><path d="M12 5h8v9h2v10a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V14h2z" fill="#fff"/><rect x="14" y="8" width="1.6" height="3" fill="#E95420"/><rect x="16.4" y="8" width="1.6" height="3" fill="#E95420"/><path d="M14 19l2 3 2-3" stroke="#E95420" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+      <span>OneUSB<small>for Ubuntu</small></span>
+    </span>
+    <button class="on"><i>0</i>Giới thiệu</button><button><i>1</i>Ubuntu &amp; ứng dụng (<b id="n">6</b>)</button><button><i>2</i>Tải về</button><button><i>3</i>USB</button><button><i>4</i>Tài khoản</button><button><i>5</i>Xem lại &amp; tạo</button>
+    <span class="lang"><button>EN</button><button class="on">VI</button></span>
+  </div>
+
+  <!-- 0 -->
+  <div class="pane on">
+    <div class="hero"><div><h1>Một USB, cài xong Ubuntu Desktop hoặc Server</h1><p>Chọn bản Ubuntu và ứng dụng, cắm USB, bấm Tạo. Cắm USB vào máy cần cài: bạn chỉ chọn ổ, phần còn lại tự chạy, kể cả cài ứng dụng và cập nhật.</p></div></div>
+    <div class="cards">
+      <div class="card"><b>Desktop &amp; Server</b><span>Ubuntu 24.04 LTS và 26.04 LTS, ISO chính thức từ ubuntu.com, có kiểm tra SHA-256.</span></div>
+      <div class="card"><b>Tự cài ứng dụng</b><span>Chrome, bộ gõ tiếng Việt, VLC, LibreOffice, VS Code… tự cài ở lần khởi động đầu.</span></div>
+      <div class="card"><b>Server gọn, an toàn</b><span>SSH bằng khoá, tường lửa, tự vá bảo mật, Docker. Thêm fail2ban, Tailscale, Cockpit nếu cần.</span></div>
+      <div class="card"><b>Tài khoản theo ý bạn</b><span>Tên máy, tài khoản, mật khẩu, tự đăng nhập, múi giờ Việt Nam.</span></div>
+      <div class="card"><b>Driver &amp; cập nhật</b><span>Cập nhật toàn bộ và cài driver (card đồ hoạ, Wi-Fi) ngay sau khi cài.</span></div>
+      <div class="card"><b>Sửa USB</b><span>Kiểm tra, sửa lỗi, gỡ khoá ghi hoặc khôi phục USB về bình thường.</span></div>
+    </div>
+  </div>
+
+  <!-- 1 -->
+  <div class="pane">
+    <div class="row">
+      <div>
+        <h3>LOẠI UBUNTU</h3>
+        <div class="pick" id="kind">
+          <div class="opt on" data-k="desktop"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span><b>Desktop</b><small>Máy dùng hằng ngày, có giao diện, ứng dụng văn phòng.</small></span></div>
+          <div class="opt" data-k="server"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="3" width="16" height="7" rx="1.5"/><rect x="4" y="14" width="16" height="7" rx="1.5"/><path d="M8 6.5h.01M8 17.5h.01"/></svg></span><span><b>Server</b><small>Máy chủ, không giao diện, quản trị qua SSH.</small></span></div>
+        </div>
+      </div>
+      <div>
+        <h3>PHIÊN BẢN</h3>
+        <div class="vers" id="vers"><button class="ver on">26.04 LTS<small>mới nhất</small></button><button class="ver">24.04 LTS<small>ổn định lâu</small></button></div>
+        <p class="note" style="margin:8px 0 0">Cả hai đều được hỗ trợ cập nhật 5 năm. 24.04 hợp với máy cũ hoặc phần mềm chưa kịp hỗ trợ 26.04.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:16px">ỨNG DỤNG TỰ CÀI SAU KHI CÀI UBUNTU</h3>
+    <div id="groups"></div>
+  </div>
+
+  <!-- 2 -->
+  <div class="pane">
+    <h3>FILE CÀI UBUNTU</h3>
+    <div class="mrow"><span><b>ubuntu-26.04.1-desktop-amd64.iso</b><span class="note">D:\OneUSB-Ubuntu\ubuntu-26.04.1-desktop-amd64.iso · 6.2 GB · SHA-256 khớp với ubuntu.com</span></span><i class="st ok">Sẵn sàng</i></div>
+    <div class="mrow"><span><b>Đang tải ubuntu-24.04.5.1-desktop-amd64.iso</b><progress value="62" max="100"></progress><span class="note">3.8 / 6.1 GB · 18 MB/s · còn khoảng 2 phút</span></span><button class="btn ghost sm">Dừng</button></div>
+    <div style="display:flex;gap:8px;margin-top:4px"><button class="btn ghost">Chọn file ISO có sẵn</button><button class="btn ghost">Tải lại</button></div>
+    <h3>ỨNG DỤNG</h3>
+    <div class="okb">Ứng dụng được tải và cài trực tiếp trên máy mới ở lần khởi động đầu, nên không cần tải trước. Máy mới cần có mạng (dây LAN hoặc Wi-Fi).</div>
+  </div>
+
+  <!-- 3 -->
+  <div class="pane">
+    <div class="row">
+      <div>
+        <h3>USB SẼ BỊ XOÁ</h3>
+        <div style="display:flex;gap:8px"><select><option>SanDisk Ultra 32 GB (E:)</option></select><button class="btn ghost">Quét lại ổ đĩa</button></div>
+        <div class="warn">Mọi dữ liệu trên USB này sẽ bị xoá khi bấm Tạo USB.</div>
+      </div>
+      <div>
+        <h3>DUNG LƯỢNG USB CẦN</h3>
+        <p class="note" style="margin:0">Desktop cần USB từ 16 GB, Server từ 8 GB. USB đã chọn: 32 GB, đủ.</p>
+        <p class="note">Chỉ chạy trên máy khởi động UEFI (hầu hết máy từ 2013 trở lại đây).</p>
+      </div>
+    </div>
+    <div class="box" style="margin-top:18px">
+      <h3 style="margin-top:0">SỬA USB (DÙNG USB ĐANG CHỌN Ở TRÊN)</h3>
+      <div class="rgrid">
+        <div><button class="btn ghost">Kiểm tra USB</button><span class="note">Chỉ quét lỗi, không thay đổi gì.</span></div>
+        <div><button class="btn ghost">Sửa lỗi ổ</button><span class="note">Sửa lỗi hệ thống file, giữ dữ liệu.</span></div>
+        <div><button class="btn ghost">Gỡ khoá ghi</button><span class="note">Khi USB báo "write protected".</span></div>
+        <div><button class="btn danger">Khôi phục về bình thường</button><span class="note">Xoá sạch, định dạng lại cả USB.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="pane">
+    <div class="row">
+      <div>
+        <h3>TÀI KHOẢN</h3>
+        <div class="set"><label>Tên máy</label><input type="text" value="ubuntu-pc"></div>
+        <div class="set"><label>Tên đăng nhập</label><input type="text" value="admin"></div>
+        <div class="set"><label>Mật khẩu</label><input type="password" value="12345678"><span class="note">Ubuntu cần mật khẩu khi cài phần mềm hoặc đổi cài đặt (sudo).</span></div>
+        <label class="ck desk"><input type="checkbox" checked><span><b>Tự đăng nhập</b><small>Bật máy là vào thẳng Desktop.</small></span></label>
+        <div class="set srv" hidden><label>Khoá SSH công khai (không bắt buộc)</label><textarea>ssh-ed25519 AAAAC3Nza… ubuntu-server</textarea><span class="note">Có khoá thì tắt đăng nhập SSH bằng mật khẩu.</span></div>
+      </div>
+      <div>
+        <h3>TUỲ CHỌN</h3>
+        <label class="ck"><input type="checkbox" checked><span><b>Cập nhật toàn bộ <i class="tag">Nên bật</i></b><small>Cài mọi bản cập nhật ngay lần khởi động đầu.</small></span></label>
+        <label class="ck desk"><input type="checkbox" checked><span><b>Cài driver <i class="tag">Nên bật</i></b><small>Driver card đồ hoạ, Wi-Fi… bằng ubuntu-drivers.</small></span></label>
+        <label class="ck"><input type="checkbox" checked><span><b>Múi giờ Việt Nam</b><small>Asia/Ho_Chi_Minh.</small></span></label>
+        <label class="ck"><input type="checkbox"><span><b>sudo không cần mật khẩu</b><small>Tiện quản trị từ xa, kém an toàn hơn. Mặc định tắt.</small></span></label>
+        <label class="ck"><input type="checkbox"><span><b>Claude Code toàn quyền</b><small>Claude làm không cần hỏi (bypassPermissions). Chỉ khi đã tick Claude Code.</small></span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="pane">
+    <h3>KIỂM TRA LẠI TRƯỚC KHI TẠO</h3>
+    <div id="sum">
+      <div class="srow"><b>Ubuntu</b><span id="s-os">Desktop 26.04.1 LTS</span><span class="link">Sửa</span></div>
+      <div class="srow"><b>Ứng dụng (6)</b><span id="s-apps">Chrome, Bộ gõ tiếng Việt, VLC, 7-Zip, LibreOffice, VS Code</span><span class="link">Sửa</span></div>
+      <div class="srow"><b>File ISO</b><span>D:\OneUSB-Ubuntu\ubuntu-26.04.1-desktop-amd64.iso</span><span class="link">Sửa</span></div>
+      <div class="srow"><b>USB</b><span>SanDisk Ultra 32 GB (E:)</span><span class="link">Sửa</span></div>
+      <div class="srow"><b>Tài khoản</b><span>admin trên máy ubuntu-pc, có mật khẩu, tự đăng nhập</span><span class="link">Sửa</span></div>
+      <div class="srow"><b>Tuỳ chọn</b><span>Cập nhật, driver, múi giờ Việt Nam</span><span class="link">Sửa</span></div>
+    </div>
+    <div class="warn">Mọi dữ liệu trên USB "SanDisk Ultra 32 GB" sẽ bị xoá khi bấm Tạo USB.</div>
+    <p class="note">Khi USB xong: cắm vào máy cần cài, khởi động từ USB, chọn ổ để cài (ổ đó sẽ bị xoá). Sau đó Ubuntu tự cài, tự khởi động lại rồi cài ứng dụng và cập nhật.</p>
+  </div>
+
+  <div class="foot">
+    <span class="note">Liên hệ: longvnp@gmail.com · v1.0.0</span>
+    <span style="display:flex;gap:10px"><button class="btn ghost" id="back">Quay lại</button><button class="btn" id="next">Tiếp tục</button></span>
+  </div>
+</div>
+<script>
+const APPS = {
+  desktop: [['Cơ bản', [['Google Chrome', 1], ['Bộ gõ tiếng Việt (Bamboo)', 1, 'Thay UniKey, gõ Telex/VNI'], ['VLC', 1], ['7-Zip', 1], ['LibreOffice', 1, 'Word, Excel, PowerPoint'], ['Firefox', 0, 'Có sẵn trong Ubuntu']]],
+            ['Công cụ & chat', [['VS Code', 1], ['Node.js LTS', 0], ['AnyDesk', 0], ['Zoom', 0], ['Telegram', 0]]],
+            ['Đồ hoạ & AI', [['GIMP', 0], ['Inkscape', 0], ['Krita', 0], ['Claude Code', 0]]]],
+  server: [['Luôn có', [['OpenSSH', 1, 'Đăng nhập từ xa', 1], ['Tường lửa ufw', 1, 'Chỉ mở SSH', 1], ['Tự vá bảo mật', 1, 'unattended-upgrades', 1]]],
+           ['Nên có', [['Docker + Compose', 1, 'Chạy dịch vụ bằng container'], ['fail2ban', 1, 'Chặn dò mật khẩu SSH'], ['Tên máy .local', 1, 'Gọi máy bằng tên trong mạng LAN']]],
+           ['Thêm', [['Claude Code', 0], ['Tailscale', 0, 'Vào máy chủ từ xa an toàn'], ['Cockpit', 0, 'Quản lý qua web, cổng 9090'], ['Node.js LTS', 0]]]]
+};
+let kind = 'desktop';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+function renderApps() {
+  $('#groups').innerHTML = APPS[kind].map(([g, list]) => `<div class="g"><b>${g}</b>${list.map(([n, on, d, fixed]) =>
+    `<label class="ck"><input type="checkbox" ${on ? 'checked' : ''} ${fixed ? 'disabled' : ''}><span><b>${n}${on && !fixed ? ' <i class="tag">Nên cài</i>' : ''}</b>${d ? `<small>${d}</small>` : ''}</span></label>`).join('')}</div>`).join('');
+  count();
+}
+function count() {
+  const on = $$('#groups input:checked');
+  $('#n').textContent = on.length;
+  $('#s-apps').textContent = on.map(i => i.nextElementSibling.querySelector('b').firstChild.textContent.trim()).join(', ');
+}
+$('#groups').addEventListener('change', count);
+$$('#kind .opt').forEach(o => o.onclick = () => {
+  $$('#kind .opt').forEach(x => x.classList.toggle('on', x === o)); kind = o.dataset.k; renderApps();
+  $$('.desk').forEach(e => e.hidden = kind !== 'desktop'); $$('.srv').forEach(e => e.hidden = kind !== 'server');
+  setOs();
+});
+$$('#vers .ver').forEach(v => v.onclick = () => { $$('#vers .ver').forEach(x => x.classList.toggle('on', x === v)); setOs(); });
+function setOs() {
+  const ver = $('#vers .on').firstChild.textContent.trim();
+  $('#s-os').textContent = (kind === 'desktop' ? 'Desktop ' : 'Server ') + (ver.startsWith('26') ? '26.04.1 LTS' : '24.04.5 LTS');
+}
+const tabs = $$('#mt>button'), panes = $$('.pane');
+let cur = 0;
+function go(i) {
+  cur = Math.max(0, Math.min(5, i));
+  tabs.forEach((t, k) => { t.classList.toggle('on', k === cur); t.classList.toggle('done', k < cur); });
+  panes.forEach((p, k) => p.classList.toggle('on', k === cur));
+  $('#back').hidden = cur === 0; $('#next').textContent = cur === 5 ? 'Tạo USB' : 'Tiếp tục';
+}
+tabs.forEach((t, k) => t.onclick = () => go(k));
+$('#next').onclick = () => go(cur + 1); $('#back').onclick = () => go(cur - 1);
+renderApps();
+const h = location.hash.slice(1); if (h.includes('s')) $('#kind .opt[data-k=server]').click(); go(parseInt(h) || 0);
+</script>

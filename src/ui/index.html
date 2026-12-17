@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+<title>OneUSB Ubuntu</title>
+<link rel="stylesheet" href="style.css">
+<div class="win">
+  <div class="mt" id="mt">
+    <span class="logo"><img src="logo.svg" alt="" width="32" height="32"><span>OneUSB<small>for Ubuntu</small></span></span>
+    <button class="on"><i>0</i><span data-i18n="tab.0"></span></button><button><i>1</i><span data-i18n="tab.1"></span> (<b id="n">0</b>)</button><button><i>2</i><span data-i18n="tab.2"></span></button><button><i>3</i><span data-i18n="tab.3"></span></button><button><i>4</i><span data-i18n="tab.4"></span></button><button><i>5</i><span data-i18n="tab.5"></span></button>
+    <span class="lang" id="lang"><button data-l="en">EN</button><button data-l="vi">VI</button></span>
+  </div>
+
+  <!-- 0. Giới thiệu -->
+  <div class="pane on">
+    <div class="hero"><div><h1 data-i18n="hero.h"></h1><p data-i18n="hero.p"></p></div></div>
+    <div class="cards">
+      <div class="card"><b data-i18n="f.1.h"></b><span data-i18n="f.1.p"></span></div>
+      <div class="card"><b data-i18n="f.2.h"></b><span data-i18n="f.2.p"></span></div>
+      <div class="card"><b data-i18n="f.3.h"></b><span data-i18n="f.3.p"></span></div>
+      <div class="card"><b data-i18n="f.4.h"></b><span data-i18n="f.4.p"></span></div>
+      <div class="card"><b data-i18n="f.5.h"></b><span data-i18n="f.5.p"></span></div>
+      <div class="card"><b data-i18n="f.6.h"></b><span data-i18n="f.6.p"></span></div>
+    </div>
+    <p class="note" data-i18n="intro.note"></p>
+  </div>
+
+  <!-- 1. Ubuntu & ứng dụng -->
+  <div class="pane">
+    <div class="row">
+      <div>
+        <h3 data-i18n="kind.h"></h3>
+        <div class="pick" id="kind">
+          <div class="opt on" data-k="desktop" tabindex="0"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span><b>Desktop</b><small data-i18n="kind.desktop"></small></span></div>
+          <div class="opt" data-k="server" tabindex="0"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="3" width="16" height="7" rx="1.5"/><rect x="4" y="14" width="16" height="7" rx="1.5"/><path d="M8 6.5h.01M8 17.5h.01"/></svg></span><span><b>Server</b><small data-i18n="kind.server"></small></span></div>
+        </div>
+      </div>
+      <div>
+        <h3 data-i18n="ver.h"></h3>
+        <div class="vers" id="vers"><button class="ver on" data-s="26.04">26.04 LTS<small data-i18n="ver.new"></small></button><button class="ver" data-s="24.04">24.04 LTS<small data-i18n="ver.old"></small></button></div>
+        <p class="note" style="margin:8px 0 0" data-i18n="ver.p"></p>
+      </div>
+    </div>
+    <h3 style="margin-top:16px" data-i18n="apps.h"></h3>
+    <div id="groups"></div>
+  </div>
+
+  <!-- 2. Tải về -->
+  <div class="pane">
+    <h3 data-i18n="iso.h"></h3>
+    <div class="mrow"><span><span class="isoname" id="isoname"></span><br><span class="note" id="isonote"></span><progress id="isobar" max="100" value="0" hidden></progress></span><i class="st miss" id="isost"></i></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+      <button class="btn" id="isodl" data-i18n="iso.dl"></button><button class="btn ghost" id="isostop" hidden data-i18n="iso.stop"></button>
+      <button class="btn ghost" id="isocheck" data-i18n="iso.check"></button><button class="btn ghost" id="isopick" data-i18n="iso.pick"></button><button class="btn ghost" id="isodir" data-i18n="iso.dir"></button>
+    </div>
+    <div class="err" id="isoerr" hidden></div>
+    <h3 data-i18n="appsdl.h"></h3>
+    <div class="okb" data-i18n="appsdl.p"></div>
+  </div>
+
+  <!-- 3. USB -->
+  <div class="pane">
+    <div class="row">
+      <div>
+        <h3 data-i18n="usb.h"></h3>
+        <div style="display:flex;gap:8px"><select id="usb"></select><button class="btn ghost" id="rescan" data-i18n="usb.rescan"></button></div>
+        <div class="warn" data-i18n="usb.warn"></div>
+      </div>
+      <div>
+        <h3 data-i18n="need.h"></h3>
+        <p class="note" style="margin:0" id="need"></p>
+        <p class="note" data-i18n="need.uefi"></p>
+      </div>
+    </div>
+    <div class="box" style="margin-top:18px">
+      <h3 style="margin-top:0" data-i18n="fix.h"></h3>
+      <div class="rgrid">
+        <div><button class="btn ghost" data-fix="check" data-i18n="fix.check"></button><span class="note" data-i18n="fix.check.p"></span></div>
+        <div><button class="btn ghost" data-fix="fix" data-i18n="fix.fix"></button><span class="note" data-i18n="fix.fix.p"></span></div>
+        <div><button class="btn ghost" data-fix="unlock" data-i18n="fix.unlock"></button><span class="note" data-i18n="fix.unlock.p"></span></div>
+        <div><button class="btn danger" data-fix="format" data-i18n="fix.format"></button><span class="note" data-i18n="fix.format.p"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Tài khoản -->
+  <div class="pane">
+    <div class="row">
+      <div>
+        <h3 data-i18n="acc.h"></h3>
+        <div class="set"><label for="hostname" data-i18n="acc.host"></label><input type="text" id="hostname" value="ubuntu-pc" spellcheck="false"></div>
+        <div class="set"><label for="username" data-i18n="acc.user"></label><input type="text" id="username" value="ubuntu" spellcheck="false"></div>
+        <div class="set"><label for="password" data-i18n="acc.pw"></label><input type="password" id="password"><span class="note" data-i18n="acc.pw.p"></span></div>
+        <label class="ck desk"><input type="checkbox" id="autologin" checked><span><b data-i18n="acc.auto"></b><small data-i18n="acc.auto.p"></small></span></label>
+        <div class="set srv" hidden><label for="sshkey" data-i18n="acc.ssh"></label><textarea id="sshkey" spellcheck="false" placeholder="ssh-ed25519 AAAA... name@pc"></textarea><span class="note" data-i18n="acc.ssh.p"></span></div>
+      </div>
+      <div>
+        <h3 data-i18n="opt.h"></h3>
+        <label class="ck"><input type="checkbox" id="o-update" checked><span><b><span data-i18n="opt.update"></span> <i class="tag" data-i18n="rec"></i></b><small data-i18n="opt.update.p"></small></span></label>
+        <label class="ck desk"><input type="checkbox" id="o-drivers" checked><span><b><span data-i18n="opt.drivers"></span> <i class="tag" data-i18n="rec"></i></b><small data-i18n="opt.drivers.p"></small></span></label>
+        <label class="ck"><input type="checkbox" id="o-vntime" checked><span><b data-i18n="opt.vntime"></b><small>Asia/Ho_Chi_Minh</small></span></label>
+        <label class="ck"><input type="checkbox" id="o-nopasswd"><span><b data-i18n="opt.nopasswd"></b><small data-i18n="opt.nopasswd.p"></small></span></label>
+        <label class="ck" id="claudefullrow"><input type="checkbox" id="o-claudefull"><span><b data-i18n="opt.claude"></b><small data-i18n="opt.claude.p"></small></span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Xem lại & tạo -->
+  <div class="pane">
+    <h3 data-i18n="sum.h"></h3>
+    <div id="sum"></div>
+    <div class="warn" id="sumwarn"></div>
+    <p class="note" data-i18n="sum.note"></p>
+  </div>
+
+  <div class="foot">
+    <span class="left"><span class="note" data-i18n="foot.contact"></span><span class="note" id="ver"></span><button class="btn ghost sm" id="adminbtn" data-i18n="admin.btn"></button><span class="admon" id="adminon" hidden data-i18n="admin.on"></span></span>
+    <span style="display:flex;gap:10px"><button class="btn ghost" id="back" hidden data-i18n="b.back"></button><button class="btn" id="next"></button></span>
+  </div>
+</div>
+<dialog id="dlg"><b id="dt"></b><p class="note" id="dp"></p><progress id="bar" max="100" hidden></progress><div class="row"><button class="btn" id="ok" data-i18n="b.close"></button></div></dialog>
+<script src="i18n.js"></script>
+<script src="app.js"></script>

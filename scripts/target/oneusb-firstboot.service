@@ -1,0 +1,14 @@
+[Unit]
+Description=OneUSB Ubuntu first-boot setup (apps, updates, drivers)
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/oneusb/done
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/oneusb/firstboot.sh
+TimeoutStartSec=0
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

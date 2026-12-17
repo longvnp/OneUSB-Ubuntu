@@ -1,0 +1,17 @@
+{
+  "name": "oneusb-ubuntu",
+  "productName": "OneUSB Ubuntu",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/",
+    "start": "electron .",
+    "release": "node scripts/pack.js --zip --portable"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "rcedit": "^5.0.2"
+  },
+  "main": "src/main.js"
+}
