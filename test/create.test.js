@@ -6,8 +6,12 @@ const { loadCatalog } = require('../src/core/catalog');
 const root = path.join(__dirname, '..'), catalog = loadCatalog(path.join(root, 'catalog', 'apps.json'));
 const job = () => buildJob({ kind: 'server', series: '26.04', apps: [], hostname: 'srv', username: 'long', password: 'x', options: {}, target: { serial: 'S1', size: 1 } });
 
+// Thư mục tạm của các bài thử được xoá khi chạy xong.
+const made = [];
+test.after(() => made.forEach(d => fs.rmSync(d, { recursive: true, force: true })));
 function setup(isoName) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'oneusb-c-'));
+  made.push(tmp);
   const iso = path.join(tmp, isoName); fs.writeFileSync(iso, 'x');
   return { tmp, iso };
 }

@@ -40,8 +40,9 @@ const pkg = require(path.join(root, 'package.json'));
     const { build, Platform } = require('electron-builder');
     const name = `OneUSB-Ubuntu-${pkg.version}-portable.exe`, tmpOut = path.join(root, 'dist', 'portable-build');
     fs.rmSync(tmpOut, { recursive: true, force: true });
+    // executableName phải khớp tên file .exe trong thư mục app, không thì bản portable mở lên là thoát ngay.
     await build({ targets: Platform.WINDOWS.createTarget('portable', require('builder-util').Arch.x64), prepackaged: out, publish: 'never',
-      config: { appId: 'com.tronglong.oneusb-ubuntu', productName: 'OneUSB Ubuntu', copyright: 'longvnp', directories: { output: tmpOut },
+      config: { appId: 'com.tronglong.oneusb-ubuntu', productName: 'OneUSB Ubuntu', executableName: 'OneUSB-Ubuntu', copyright: 'longvnp', directories: { output: tmpOut },
         win: { icon: path.join(root, 'assets', 'icon.ico'), signAndEditExecutable: false }, portable: { artifactName: name, unpackDirName: 'OneUSB-Ubuntu' } } });
     const dest = path.join(root, 'dist', name);
     fs.rmSync(dest, { force: true }); fs.renameSync(path.join(tmpOut, name), dest); fs.rmSync(tmpOut, { recursive: true, force: true });
