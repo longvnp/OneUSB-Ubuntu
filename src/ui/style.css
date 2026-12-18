@@ -95,3 +95,5 @@ dialog .row{display:flex;justify-content:flex-end;margin-top:16px;gap:8px}
 .coffee .go{margin-top:4px;font-size:13px}
 .coffee .go span{display:inline}
 .coffee a.ext{color:var(--or);font-weight:600;text-decoration:underline;cursor:pointer}
+.foot .upd{padding:5px 12px}
+.foot .upd::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffd166;margin-right:7px;vertical-align:1px}

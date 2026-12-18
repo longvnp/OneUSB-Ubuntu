@@ -1,5 +1,11 @@
 # Nhật ký thay đổi – OneUSB Ubuntu
 
+## 1.1.0 – 18/12/2026
+
+### Mới
+- Tự cập nhật từ tronglong.com: khi có bản mới, chân trang hiện nút "Cập nhật lên x.y.z". Bấm là tải đúng loại đang dùng (portable hoặc bản thư mục), kiểm tra SHA-256, rồi tự đóng và mở lại bản mới. Có lỗi thì giữ nguyên bản cũ.
+- Không cập nhật khi đang tạo USB hoặc tải ISO. Thư mục app không ghi được thì mở trang tải trên trình duyệt.
+
 ## 1.0.1 – 18/12/2026
 
 ### Mới

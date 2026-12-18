@@ -9,7 +9,7 @@ function applyLang() {
   document.documentElement.lang = LANG;
   $$('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
   $$('#lang button').forEach(b => b.classList.toggle('on', b.dataset.l === LANG));
-  go(cur); renderApps(); renderIso(); renderUsb(); renderSum();
+  go(cur); renderApps(); renderIso(); renderUsb(); renderSum(); renderOta();
 }
 $$('#lang button').forEach(b => b.onclick = () => { LANG = b.dataset.l; localStorage.setItem('lang', LANG); applyLang(); });
 
@@ -231,4 +231,18 @@ api.onProgress(s => { $('#dp').textContent = s.message || ''; $('#bar').value = 
 $('#adminbtn').onclick = () => api.relaunchAdmin();
 document.querySelectorAll('a.ext').forEach(a => a.onclick = e => { e.preventDefault(); api.openLink(a.dataset.url); });
 
+
+// ---- Tự cập nhật: nút ở chân trang khi web có bản mới ----
+let ota = null;
+function renderOta() { if (!ota) return; $('#updbtn').hidden = false; $('#updbtn').textContent = t('ota.btn', ota.version); $('#updbtn').title = t('ota.tip'); }
+api.updateCheck().then(r => { ota = r; renderOta(); }).catch(() => {});
+api.onUpdateProgress(p => { work(t('ota.work', ota.version)); $('#dp').textContent = p + '%'; $('#bar').value = p; });
+$('#updbtn').onclick = async () => {
+  $('#updbtn').disabled = true;
+  const r = await api.updateInstall(LANG);
+  $('#updbtn').disabled = false;
+  if (r.ok) { work(t('ota.work', ota.version)); $('#dp').textContent = t('ota.done'); $('#bar').value = 100; }
+  else if (r.error) show(t('err.title'), r.error);
+  else if ($('#dlg').open && !r.cancelled) $('#dlg').close();
+};
 loadCatalog().then(applyLang);

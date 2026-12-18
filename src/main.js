@@ -7,6 +7,7 @@ const { buildJob } = require('./core/job');
 const { repairUsb } = require('./core/repair');
 const { parseSums, pickIso, isoInfo, sumsUrl } = require('./core/releases');
 const { sha256File, downloadIso } = require('./core/iso');
+const update = require('./core/update');
 // Kho ISO: ổ D nếu máy có, không thì thư mục OneUSB-Ubuntu trong hồ sơ người dùng.
 const ISO_DIR = process.env.ONEUSB_HOME || (fs.existsSync('D:\\') ? 'D:\\OneUSB-Ubuntu' : path.join(os.homedir(), 'OneUSB-Ubuntu'));
 const ROOT = path.join(__dirname, '..');
@@ -126,7 +127,63 @@ else { Start-Process -FilePath $env:ONEUSB_EXE -Verb RunAs -ErrorAction Stop }`;
 
 const NEED_GB = { desktop: 16, server: 8 };
 let busy = false;
+
+// ---- Tự cập nhật (OTA) từ tronglong.com. Chỉ bản đã đóng gói; bản portable thay file .exe, bản thư mục chép đè. ----
+const DOWNLOAD_PAGE = 'https://tronglong.com/oneusb-ubuntu';
+const PORTABLE = process.env.PORTABLE_EXECUTABLE_FILE || '';
+let offer = null, updating = false;
+ipcMain.handle('update:check', async () => {
+  if (!app.isPackaged) return null;
+  offer = await update.checkLatest({ current: app.getVersion(), portable: !!PORTABLE });
+  return offer && { version: offer.version, mb: offer.asset.mb };
+});
+const canWrite = dir => { const p = path.join(dir, `.oneusb-write-${process.pid}`); try { fs.writeFileSync(p, ''); fs.rmSync(p); return true; } catch { return false; } };
+ipcMain.handle('update:install', async (e, lang) => {
+  if (!offer || updating) return { ok: false };
+  if (busy || dl) return { ok: false, error: tr(lang, 'Đang tạo USB hoặc tải ISO. Đợi xong rồi cập nhật.', 'Creating a USB or downloading an ISO. Update when it finishes.') };
+  const win = BrowserWindow.fromWebContents(e.sender), { version, asset } = offer;
+  const { response } = await dialog.showMessageBox(win, { type: 'info', buttons: [tr(lang, 'Để sau', 'Later'), tr(lang, 'Cập nhật', 'Update')], defaultId: 1, cancelId: 0,
+    message: tr(lang, `Cập nhật OneUSB Ubuntu ${app.getVersion()} lên ${version}?`, `Update OneUSB Ubuntu ${app.getVersion()} to ${version}?`),
+    detail: tr(lang, `Tải khoảng ${asset.mb || '?'} MB từ tronglong.com. Xong app tự đóng rồi mở lại bản mới. Có lỗi thì bản cũ được giữ nguyên.`, `Downloads about ${asset.mb || '?'} MB from tronglong.com. Then the app closes and reopens on the new version. If anything fails, the current version is kept.`) });
+  if (response !== 1) return { ok: false, cancelled: true };
+  const target = PORTABLE || path.dirname(process.execPath);
+  if (!canWrite(PORTABLE ? path.dirname(PORTABLE) : target)) {
+    shell.openExternal(DOWNLOAD_PAGE);
+    return { ok: false, error: tr(lang, `Không ghi được vào ${path.dirname(target)}, nên app không tự cập nhật được. Đã mở trang tải bản mới trên trình duyệt.`, `Cannot write to ${path.dirname(target)}, so the app cannot update itself. The download page is open in your browser.`) };
+  }
+  updating = true;
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'oneusb-uupdate-'));
+  try {
+    const onProgress = p => { if (!e.sender.isDestroyed()) e.sender.send('update:progress', p); };
+    let fresh;
+    if (PORTABLE) fresh = await update.download({ url: asset.url, sha256: asset.sha256, dest: PORTABLE + '.new', onProgress });
+    else {
+      const zip = await update.download({ url: asset.url, sha256: asset.sha256, dest: path.join(tmp, asset.name), onProgress });
+      await new Promise((r, j) => execFile(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-xf', zip, '-C', tmp], { windowsHide: true }, err => err ? j(err) : r()));
+      fresh = path.join(tmp, 'OneUSB-Ubuntu');
+      if (!fs.existsSync(path.join(fresh, 'OneUSB-Ubuntu.exe'))) throw new Error('OneUSB-Ubuntu.exe not found in the downloaded zip.');
+      fs.rmSync(zip, { force: true });
+    }
+    const script = path.join(tmp, 'self-update.ps1');
+    fs.copyFileSync(path.join(ROOT, 'scripts', 'host', 'self-update.ps1'), script);
+    // Chạy script qua Start-Process để nó sống tiếp sau khi app thoát (spawn detached làm PowerShell thoát ngay).
+    const env = { ...process.env, ONEUSB_UPD_SCRIPT: script, ONEUSB_UPD_KIND: PORTABLE ? 'portable' : 'folder', ONEUSB_UPD_PID: String(process.pid),
+      ONEUSB_UPD_NEW: fresh, ONEUSB_UPD_TARGET: target, ONEUSB_UPD_START: PORTABLE || path.join(target, 'OneUSB-Ubuntu.exe'),
+      ONEUSB_UPD_LOG: path.join(os.tmpdir(), 'oneusb-uupdate.log') };
+    await new Promise((r, j) => execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+      `Start-Process powershell.exe -WindowStyle Hidden -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "' + $env:ONEUSB_UPD_SCRIPT + '"')`],
+      { windowsHide: true, env }, err => err ? j(err) : r()));
+    setTimeout(() => app.quit(), 300);
+    return { ok: true };
+  } catch (err) {
+    updating = false;
+    if (PORTABLE) fs.rmSync(PORTABLE + '.new', { force: true });
+    fs.rmSync(tmp, { recursive: true, force: true });
+    return { ok: false, error: tr(lang, `Cập nhật không thành công, bản hiện tại được giữ nguyên. ${err.message}`, `The update failed; the current version is kept. ${err.message}`) };
+  }
+});
 ipcMain.handle('create', async (e, form, iso, lang) => {
+  if (updating) return { ok: false, error: tr(lang, 'Đang cập nhật app.', 'The app is updating.') };
   if (busy) return { ok: false, error: tr(lang, 'Đang tạo USB rồi.', 'A USB is already being created.') };
   busy = true;
   try {
@@ -158,6 +215,7 @@ const REPAIR = {
   format: { vi: 'Đã khôi phục USB', en: 'USB restored' },
 };
 ipcMain.handle('usb:repair', async (e, action, serial, lang) => {
+  if (updating) return { ok: false, error: tr(lang, 'Đang cập nhật app.', 'The app is updating.') };
   if (busy) return { ok: false, error: tr(lang, 'Đang làm việc khác rồi.', 'Another job is already running.') };
   busy = true;
   try {

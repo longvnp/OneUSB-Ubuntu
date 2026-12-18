@@ -17,4 +17,7 @@ contextBridge.exposeInMainWorld('api', {
   isAdmin: () => ipcRenderer.invoke('admin:status'),
   relaunchAdmin: () => ipcRenderer.invoke('admin:relaunch'),
   onProgress: fn => ipcRenderer.on('progress', (_e, s) => fn(s)),
+  updateCheck: () => ipcRenderer.invoke('update:check'),
+  updateInstall: lang => ipcRenderer.invoke('update:install', lang),
+  onUpdateProgress: fn => ipcRenderer.on('update:progress', (_e, p) => fn(p)),
 });
