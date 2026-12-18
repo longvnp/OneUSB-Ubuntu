@@ -38,12 +38,13 @@ async function loadCatalog() {
 }
 function renderApps() {
   if (!S.cat) return;
-  const picked = S.picked[S.kind], order = [];
-  for (const a of S.cat.apps) { const g = S.kind === 'server' ? (a.serverGroup || a.group) : a.group; if (!order.includes(g)) order.push(g); }
+  // Nhóm theo đúng thứ tự trong danh mục (Server: Luôn có, Nên có, Thêm), bỏ nhóm không có app.
+  const picked = S.picked[S.kind], used = new Set(S.cat.apps.map(a => (S.kind === 'server' ? (a.serverGroup || a.group) : a.group)));
+  const order = Object.keys(S.cat.groups).filter(g => used.has(g));
   $('#groups').innerHTML = order.map(g => `<div class="g"><b>${esc(S.cat.groups[g]?.[LANG] || g)}</b>${
     S.cat.apps.filter(a => (S.kind === 'server' ? (a.serverGroup || a.group) : a.group) === g).map(a =>
       `<label class="ck"><input type="checkbox" data-id="${esc(a.id)}" ${picked.has(a.id) ? 'checked' : ''} ${a.fixed ? 'disabled' : ''}><span><b>${esc(a.name)}${
-        a.fixed ? ` <i class="tag grey">${t('fixed')}</i>` : a.default ? ` <i class="tag">${t('rec')}</i>` : ''}</b><small>${esc(a.desc?.[LANG] || '')}</small></span></label>`).join('')}</div>`).join('');
+        a.fixed ? '' : a.default ? ` <i class="tag">${t('rec')}</i>` : ''}</b><small>${esc(a.desc?.[LANG] || '')}</small></span></label>`).join('')}</div>`).join('');
   count();
 }
 function count() {
@@ -228,5 +229,6 @@ api.onProgress(s => { $('#dp').textContent = s.message || ''; $('#bar').value = 
   $('#ver').textContent = 'v' + await api.version();
 })();
 $('#adminbtn').onclick = () => api.relaunchAdmin();
+document.querySelectorAll('a.ext').forEach(a => a.onclick = e => { e.preventDefault(); api.openLink(a.dataset.url); });
 
 loadCatalog().then(applyLang);

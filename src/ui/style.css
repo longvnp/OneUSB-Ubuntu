@@ -87,3 +87,11 @@ dialog .row{display:flex;justify-content:flex-end;margin-top:16px;gap:8px}
 .isoname{font-weight:600;overflow-wrap:anywhere}
 .ver:disabled{opacity:.6}
 #usb{flex:1;min-width:0}#rescan{white-space:nowrap}
+.about{display:grid;grid-template-columns:minmax(180px,1fr) 2.4fr;gap:12px;align-items:stretch;margin-top:12px}
+.about .who{margin:0;align-self:center;font-size:13px;line-height:1.55}
+.coffee{background:#fdf1e9;border:1px solid #f4cdb8;border-radius:10px;padding:9px 12px}
+.coffee b{display:block;color:var(--au3);margin-bottom:2px}
+.coffee>span{display:block;color:var(--ink);font-size:12.5px;line-height:1.45}
+.coffee .go{margin-top:4px;font-size:13px}
+.coffee .go span{display:inline}
+.coffee a.ext{color:var(--or);font-weight:600;text-decoration:underline;cursor:pointer}

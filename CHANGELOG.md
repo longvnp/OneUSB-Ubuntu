@@ -1,5 +1,13 @@
 # Nhật ký thay đổi – OneUSB Ubuntu
 
+## 1.0.1 – 18/12/2026
+
+### Mới
+- Trang Giới thiệu có thêm phần tác giả, góp ý và ủng hộ (tronglong.com/ungho).
+
+### Sửa
+- Nhóm ứng dụng hiện đúng thứ tự trong danh mục (Server: Luôn có, Nên có, Thêm), bỏ nhãn "Luôn có" thừa trên từng app.
+
 ## 1.0.0 – 17/12/2026
 
 ### Mới
