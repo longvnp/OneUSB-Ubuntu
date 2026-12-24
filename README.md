@@ -3,7 +3,7 @@
 Tạo USB cài Ubuntu Desktop hoặc Server (24.04 LTS, 26.04 LTS) cài xong là dùng được: tài khoản, ứng dụng, cập nhật, driver được làm sẵn theo ý bạn.
 *Make a USB that installs Ubuntu Desktop or Server (24.04 LTS, 26.04 LTS) ready to use: account, apps, updates and drivers set up the way you chose.*
 
-Tác giả: longvnp · Góp ý: longvnp@gmail.com · Ủng hộ: https://tronglong.com/ungho
+Tác giả: longvnp · Liên hệ: https://apps.lankite.com/ · Ủng hộ: https://tronglong.com/ungho
 
 ## Cần có
 

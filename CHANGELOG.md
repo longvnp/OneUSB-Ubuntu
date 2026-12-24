@@ -1,5 +1,9 @@
 # Nhật ký thay đổi – OneUSB Ubuntu
 
+## 1.1.1 – 24/12/2026
+
+- Mục Liên hệ mở trang apps.lankite.com
+
 ## 1.1.0 – 18/12/2026
 
 ### Mới

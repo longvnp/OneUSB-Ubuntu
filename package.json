@@ -1,7 +1,7 @@
 {
   "name": "oneusb-ubuntu",
   "productName": "OneUSB Ubuntu",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "scripts": {
     "test": "node --test test/",

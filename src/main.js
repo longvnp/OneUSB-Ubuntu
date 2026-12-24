@@ -106,7 +106,7 @@ ipcMain.handle('iso:pick', async (e, lang) => {
 ipcMain.handle('folder:open', () => { fs.mkdirSync(ISO_DIR, { recursive: true }); return shell.openPath(ISO_DIR); });
 
 // Chỉ mở đúng các địa chỉ web đã duyệt.
-const LINKS = new Set(['https://tronglong.com/oneusb-ubuntu', 'https://tronglong.com/ungho']);
+const LINKS = new Set(['https://tronglong.com/oneusb-ubuntu', 'https://tronglong.com/ungho', 'https://apps.lankite.com/']);
 ipcMain.handle('link:open', (_e, url) => (LINKS.has(url) ? shell.openExternal(url).then(() => true) : false));
 
 // Chạy lại app với quyền admin: một lần bấm Yes, sau đó tạo hay sửa USB không phải xin quyền nữa.
